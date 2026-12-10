@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="280" viewBox="-160 432.949 320 280" role="img" aria-labelledby="title description">
+  <title id="title">Thin Penrose rhombus</title>
+  <desc id="description">A unit-edge rhombus with angles 36 and 144 degrees, in light purple with cyan and gold Ammann arcs. Tile and arc paths extracted from PenroseSeem/images/ten_rhombii.svg and recolored to match the tiling.</desc>
+  <path data-tile-shape="thin" fill="#b78adc" stroke="#c7aadf" stroke-width="2" stroke-linejoin="round" d="M0 527.864-138.757 572.949 0 618.034 138.757 572.949Z"/>
+  <path data-arc="A" fill="none" stroke="#00b4d8" stroke-width="2.5" stroke-linecap="round" d="M-69.379 550.407A72.949 72.949 0 0 0 69.379 550.407"/>
+  <path data-arc="C" fill="none" stroke="#ffb703" stroke-width="2.5" stroke-linecap="round" d="M-69.379 595.492A72.949 72.949 0 0 1 69.379 595.492"/>
+</svg>

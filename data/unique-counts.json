@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "title": "Generic gauge-fixed ordered De Bruijn center tables",
+  "scope": "Finite ordered center tables at line indices -K through K, with four supplied phases and an integer-sum-derived fifth phase. These are not counts of five independent phases or of global infinite tilings.",
+  "assumptions": [
+    "All five phases lie strictly between 0 and 1; ceiling thresholds and phase endpoints are excluded.",
+    "S = gamma0 + gamma1 + gamma2 + gamma3, s = ceil(S), gamma4 = s - S.",
+    "Slab s means the open region s - 1 < S < s, for s = 1, 2, 3, 4.",
+    "All published finite table counts use exact arithmetic in Q(sqrt(5)); the interactive slice implementation uses approximate binary64 geometry.",
+    "The two-coordinate affine image removes translation directions; integer-total-phase completion alone does not remove translations.",
+    "Rotation classes identify cyclic family relabellings (C5), corresponding to rotations in multiples of 2*pi/5. Reflections are excluded unless explicitly stated.",
+    "K = 15 and K = 20 are published checkpoints; omitted K values are not interpolated."
+  ],
+  "slabOrder": [1, 2, 3, 4],
+  "outputRowsFormula": "10 * (2*K + 1)^2",
+  "symmetry": {
+    "rotationGroup": "C5",
+    "rotationOrder": 5,
+    "fixedBySlabPerNonidentityRotation": [1, 1, 1, 1],
+    "fixedTotalPerNonidentityRotation": 4,
+    "rotationBySlabFormula": "(labelledBySlab[s] + 4) / 5",
+    "rotationTotalFormula": "(labelledTotal + 16) / 5"
+  },
+  "counts": [
+    {
+      "k": 0,
+      "outputRows": 10,
+      "labelledBySlab": [36, 186, 256, 131],
+      "labelledTotal": 609,
+      "rotationBySlab": [8, 38, 52, 27],
+      "rotationTotal": 125
+    },
+    {
+      "k": 1,
+      "outputRows": 90,
+      "labelledBySlab": [536, 1576, 1781, 846],
+      "labelledTotal": 4739,
+      "rotationBySlab": [108, 316, 357, 170],
+      "rotationTotal": 951
+    },
+    {
+      "k": 2,
+      "outputRows": 250,
+      "labelledBySlab": [1811, 4716, 4906, 1891],
+      "labelledTotal": 13324,
+      "rotationBySlab": [363, 944, 982, 379],
+      "rotationTotal": 2668
+    },
+    {
+      "k": 3,
+      "outputRows": 490,
+      "labelledBySlab": [3636, 9641, 9741, 3851],
+      "labelledTotal": 26869,
+      "rotationBySlab": [728, 1929, 1949, 771],
+      "rotationTotal": 5377
+    },
+    {
+      "k": 4,
+      "outputRows": 810,
+      "labelledBySlab": [6096, 16351, 16526, 6541],
+      "labelledTotal": 45514,
+      "rotationBySlab": [1220, 3271, 3306, 1309],
+      "rotationTotal": 9106
+    },
+    {
+      "k": 5,
+      "outputRows": 1210,
+      "labelledBySlab": [9461, 24891, 25086, 9661],
+      "labelledTotal": 69099,
+      "rotationBySlab": [1893, 4979, 5018, 1933],
+      "rotationTotal": 13823
+    },
+    {
+      "k": 6,
+      "outputRows": 1690,
+      "labelledBySlab": [13596, 35236, 35546, 13391],
+      "labelledTotal": 97769,
+      "rotationBySlab": [2720, 7048, 7110, 2679],
+      "rotationTotal": 19557
+    },
+    {
+      "k": 7,
+      "outputRows": 2250,
+      "labelledBySlab": [18066, 47351, 47571, 18196],
+      "labelledTotal": 131184,
+      "rotationBySlab": [3614, 9471, 9515, 3640],
+      "rotationTotal": 26240
+    },
+    {
+      "k": 8,
+      "outputRows": 2890,
+      "labelledBySlab": [23171, 61186, 61531, 23746],
+      "labelledTotal": 169634,
+      "rotationBySlab": [4635, 12238, 12307, 4750],
+      "rotationTotal": 33930
+    },
+    {
+      "k": 9,
+      "outputRows": 3610,
+      "labelledBySlab": [29411, 76941, 77296, 29496],
+      "labelledTotal": 213144,
+      "rotationBySlab": [5883, 15389, 15460, 5900],
+      "rotationTotal": 42632
+    },
+    {
+      "k": 10,
+      "outputRows": 4410,
+      "labelledBySlab": [35786, 94491, 94046, 36441],
+      "labelledTotal": 260764,
+      "rotationBySlab": [7158, 18899, 18810, 7289],
+      "rotationTotal": 52156
+    },
+    {
+      "k": 15,
+      "outputRows": 9610,
+      "labelledBySlab": [79971, 208891, 208551, 79616],
+      "labelledTotal": 577029,
+      "rotationBySlab": [15995, 41779, 41711, 15924],
+      "rotationTotal": 115409
+    },
+    {
+      "k": 20,
+      "outputRows": 16810,
+      "labelledBySlab": [140486, 368026, 367936, 140836],
+      "labelledTotal": 1017284,
+      "rotationBySlab": [28098, 73606, 73588, 28168],
+      "rotationTotal": 203460
+    }
+  ],
+  "reflectionsK0": {
+    "group": "D5",
+    "groupOrder": 10,
+    "reflectionCount": 5,
+    "fixedBySlabPerReflection": [4, 10, 12, 9],
+    "fixedTotalPerReflection": 35,
+    "dihedralBySlab": [6, 24, 32, 18],
+    "dihedralTotal": 80,
+    "formula": "(609 + 4*4 + 5*35) / 10 = 80",
+    "scope": "K = 0 only. This additionally identifies mirror images; do not extend these reflection fixed counts to other K."
+  },
+  "sliceFixtures": {
+    "policy": "Approximate binary64 arrangements of a fixed (gamma0,gamma1) slice; these are not the full published labelled totals. Counts are computed from clipped line intersections, not estimated by raster sampling.",
+    "slices": [
+      {
+        "gamma0": 0.75,
+        "gamma1": 0.25,
+        "k": [0, 1, 2],
+        "chambers": [119, 639, 1791],
+        "thresholdCount": [38, 111, 199]
+      },
+      {
+        "gamma0": 0.5,
+        "gamma1": 0.5,
+        "k": [0, 1, 2],
+        "chambers": [110, 652, 1812],
+        "thresholdCount": [38, 109, 197]
+      }
+    ]
+  },
+  "provenance": [
+    {
+      "path": "Scaling_Debruijn/docs/uniquetilings/kmax_table_counts.tex",
+      "role": "Exact labelled and rotation quotient tables, all included K; conventions; threshold formula; Burnside proof.",
+      "date": "2026-12-01"
+    },
+    {
+      "path": "Scaling_Debruijn/docs/uniquetilings/kmax0_table_count.tex",
+      "role": "K = 0 reflection fixed counts and the 80-class D5 quotient.",
+      "date": "2026-12-01"
+    },
+    {
+      "path": "Scaling_Debruijn/docs/uniquetilings/verify_kmax_counts.py",
+      "role": "Exact integer-pair Z[rho] threshold construction, intersections and multiplicity counter."
+    },
+    {
+      "path": "Scaling_Debruijn/docs/widgets/gamma23_chambers/arrangement.js",
+      "role": "Existing slice implementation adapted into the standalone ES module; coefficient fixtures for K = 0, 1, 2."
+    },
+    {
+      "path": "Scaling_Debruijn/docs/widgets/gamma23_chambers/output/summary_g0_0.75_g1_0.25.json",
+      "role": "Default slice chamber and threshold fixtures."
+    },
+    {
+      "path": "Scaling_Debruijn/docs/widgets/gamma23_chambers/output/summary_g0_0.5_g1_0.5.json",
+      "role": "Alternate slice chamber and threshold fixtures."
+    }
+  ]
+}

@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f6f0" />
+    <meta name="description" content="An illustrated, interactive journey through de Bruijn's pentagrid: from five families of lines to Penrose rhombi, finite phase chambers, and an exact neural representation." />
+    <title>Interactive Penrose Debruijn Mapping</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#article">Skip to the article</a>
+    <div class="page-heading shell">
+      <h1>Interactive Penrose Debruijn Mapping<span class="heading-dot">.</span></h1>
+      <p class="deck">Five families of parallel lines, an infinite pattern of non-repeating tiles.</p>
+      <div class="article-meta"><span>De Bruijn → Penrose → neural networks</span><span>About 25 minutes, with room to explore</span></div>
+    </div>
+
+    <div class="shared-tools shell" aria-label="Shared experiment settings">
+      <details class="control-dock">
+        <summary><span class="control-indicator" aria-hidden="true"></span> Shared phases &amp; selection <span class="dock-hint">Open the laboratory</span></summary>
+        <div class="control-dock-body">
+          <p class="small muted">One state, throughout the essay. Changing a phase or selecting a crossing updates every experiment. Start in constrained-phase mode; independent phases are a separate exploration.</p>
+          <div id="global-controls"></div>
+        </div>
+      </details>
+      <div id="selection-summary" class="selection-summary" aria-label="Current shared selection"></div>
+    </div>
+    <div class="shell">
+      <div id="singular-status" class="singular-status" role="status" aria-live="polite"></div>
+    </div>
+    <div id="announcement" class="announcement sr-only" role="status" aria-live="polite"></div>
+
+    <div class="reading-layout shell">
+      <aside class="article-sidebar">
+        <nav class="contents" aria-label="Article contents">
+          <p class="eyebrow">On this journey</p>
+          <ol class="contents-parts">
+            <li class="contents-part contents-intro">
+              <a class="contents-part-link" href="#intro"><span>0</span> Infinite Chaotic Tiling</a>
+            </li>
+            <li class="contents-part">
+              <a class="contents-part-link" href="#construction"><span>1</span> The Construction</a>
+              <ol class="contents-subsections">
+                <li><a href="#lines"><span>1.1</span> Five Families</a></li>
+                <li><a href="#intersections"><span>1.2</span> Intersection Points</a></li>
+                <li><a href="#lift"><span>1.3</span> Up to 5D</a></li>
+                <li><a href="#regions"><span>1.4</span> Address as a 5D chamber</a></li>
+                <li><a href="#vertex"><span>1.5</span> Back to 2D</a></li>
+                <li><a href="#tile"><span>1.6</span> From vertex to tile</a></li>
+              </ol>
+            </li>
+            <li class="contents-part">
+              <a class="contents-part-link" href="#complexity"><span>2</span> The Complexity</a>
+              <ol class="contents-subsections">
+                <li><a href="#chambers"><span>2.1</span> Piece-wise constant</a></li>
+                <li><a href="#finite"><span>2.2</span> A finite window</a></li>
+                <li><a href="#unique"><span>2.3</span> Finitely many distinct outputs for a given K</a></li>
+              </ol>
+            </li>
+            <li class="contents-part contents-learning">
+              <a class="contents-part-link" href="#learning"><span>3</span> The Learning</a>
+              <ol class="contents-subsections">
+                <li><a href="#network"><span>3.1</span> An exact network</a></li>
+                <li><a href="#mlp"><span>3.2</span> An MLP</a></li>
+              </ol>
+            </li>
+            <li class="contents-part contents-appendix">
+              <a class="contents-part-link" href="#appendices"><span>A</span> Appendices</a>
+              <ol class="contents-subsections">
+                <li><a href="#arcs"><span>A.1</span> Ammann Arcs via Parity</a></li>
+                <li><a href="#phase-redundancy"><span>A.2</span> Five phases, four inputs</a></li>
+                <li><a href="#counting-map"><span>A.3</span> Why a four-phase counting problem has a two-dimensional map</a></li>
+                <li><a href="#scaling"><span>A.4</span> A note on scale</a></li>
+                <li><a href="#glossary"><span>A.5</span> Pocket glossary</a></li>
+                <li><a href="#references"><span>A.6</span> References</a></li>
+              </ol>
+            </li>
+          </ol>
+        </nav>
+      </aside>
+
+      <main id="article" class="article" tabindex="-1">
+        <article aria-label="Interactive Penrose Debruijn Mapping">
+          <section id="intro" class="article-part introduction" aria-labelledby="intro-title" data-part="0">
+            <header class="part-heading">
+              <div class="part-number">0</div>
+              <h2 id="intro-title">Infinite Chaotic Tiling</h2>
+            </header>
+            <p class="lead">A Penrose tiling is a pattern that keeps going without ever settling into a translational repeat: no slide brings the entire infinite tiling back onto itself. This does <em>not</em> mean that every little patch is different. Stars, crowns, and much larger local arrangements recur; what fails is a single translation that aligns everything, everywhere. The picture below is only a finite view of such a construction. The aim of this article is to understand how its apparent complexity can come from five sets of evenly spaced lines, a ceiling operation, and a projection.</p>
+            <p id="intro-tile-types">The pattern uses just two tile shapes: a <strong>thick rhombus</strong>, with interior angles \(72^\circ\) and \(108^\circ\), and a <strong>thin rhombus</strong>, with angles \(36^\circ\) and \(144^\circ\). Both have four equal edges, which we take to have length one. The tiles appear in many orientations, but always have one of these two shapes.</p>
+            <div id="intro-tile-pictures" class="tile-type-pictures" aria-label="The two Penrose tile shapes">
+              <figure data-tile-type="thick">
+                <img src="/images/thick-rhombus.svg" alt="Thick Penrose rhombus in purple, with cyan and gold Ammann arcs and interior angles of 72 and 108 degrees." width="320" height="280">
+                <figcaption>Thick rhombus</figcaption>
+              </figure>
+              <figure data-tile-type="thin">
+                <img src="/images/thin-rhombus.svg" alt="Thin Penrose rhombus in light purple, with cyan and gold Ammann arcs and interior angles of 36 and 144 degrees." width="320" height="280">
+                <figcaption>Thin rhombus</figcaption>
+              </figure>
+            </div>
+            <figure class="interactive-figure hero-figure">
+              <div data-widget="hero" class="widget hero-widget" aria-label="Interactive finished rhombus patch"></div>
+              <figcaption><span class="figure-number">Fig. 01</span> A finite indexed patch. Select a tile to carry its crossing identity through the entire article. The five family colors will keep their meanings as the pictures change.</figcaption>
+            </figure>
+          </section>
+
+          <section id="construction" class="article-part" aria-labelledby="construction-title" data-part="1">
+            <header class="part-heading">
+              <div class="part-number">1</div>
+              <h2 id="construction-title">The Construction</h2>
+            </header>
+          <section id="lines" class="article-section" aria-labelledby="lines-title" data-step="1.1">
+            <div class="section-number">1.1</div>
+            <h3 id="lines-title">Five Families</h3>
+            <p>Begin with five unit vectors equally spaced around a circle. They are <em>normals</em>: each points perpendicular to its family of lines, not along those lines. With \(\theta=2\pi/5\), define</p>
+            <div class="equation">$$u_n=\begin{pmatrix}\cos(n\theta)\\ \sin(n\theta)\end{pmatrix},\qquad
+              n=0,\ldots,4.$$</div>
+            <figure class="interactive-figure">
+              <div data-widget="directions" class="widget" aria-label="Five unit normals and their perpendicular lines through the origin"></div>
+              <figcaption><span class="figure-number">Fig. 02a</span> The five unit normals \(u_0,\ldots,u_4\), with one perpendicular line per family. This reference picture fixes every \(\gamma_n=0\) and \(k=0\), so all five lines pass through the origin.</figcaption>
+            </figure>
+            <p>Each normal defines an infinite family of parallel lines:</p>
+            <div id="line-family-equation" class="equation">$$u_n^T x+\gamma_n=k,\qquad k\in\mathbb Z.$$</div>
+            <p>The integer \(k\) names a line. Increasing it by one moves one unit in the normal direction, so the spacing within a family is constant. The phase \(\gamma_n\) slides that entire family. Increasing a phase moves its lines <em>against</em> the normal, because their signed positions are \(k-\gamma_n\). Five phases describe offsets, not five spatial coordinates.</p>
+            <section id="shared-settings" class="phase-settings" aria-labelledby="shared-settings-title">
+              <h4 id="shared-settings-title">Shared phases &amp; selection</h4>
+              <p>Adjust the five phases to slide the line families below. These settings are shared by every construction widget: the selected intersection and its corresponding tile remain linked throughout the article. The zero-phase reference picture above stays fixed. The floating selector provides the same controls wherever you are on the page.</p>
+              <div id="inline-controls" class="widget" aria-label="Shared phases and crossing selection"></div>
+            </section>
+            <figure class="interactive-figure">
+              <div data-widget="families" class="widget" aria-label="The five colored pentagrid line families"></div>
+              <figcaption><span class="figure-number">Fig. 02b</span> Eleven lines per family, \(k=-5,\ldots,5\), shifted by the shared phases. The full families extend infinitely in both directions; this overview includes more lines than the current finite tile-index window may use.</figcaption>
+            </figure>
+            <aside class="margin-note"><p><strong>A phase is not quite an angle.</strong> Adding an integer to \(\gamma_n\) preserves the unlabelled infinite family after relabelling \(k\). It need not preserve a finite table with fixed line indices. A wrap from nearly one to zero can therefore change the indexed output.</p></aside>
+          </section>
+
+          <section id="intersections" class="article-section" aria-labelledby="intersections-title" data-step="1.2" data-section-label="Choose one event">
+            <div class="section-number">1.2</div>
+            <h3 id="intersections-title">Intersection Points</h3>
+            <p>Most of the construction can be understood by following one crossing. Give it the persistent <code>index</code> \(t=(a,b,k_a,k_b)\), with \(a&lt;b\). The first two entries choose families; the last two choose lines. Its location will move when the phases change, but its index will not. That distinction makes the linked experiments useful: they track the same combinatorial record, not whichever dot happens to remain under the cursor.</p>
+            <p>Set \(d_a=k_a-\gamma_a\), \(d_b=k_b-\gamma_b\). The crossing solves two scalar equations:</p>
+            <div class="equation">$$M_{ab}p=\begin{pmatrix}d_a\\d_b\end{pmatrix},
+              \qquad M_{ab}=\begin{pmatrix}u_a^T\\u_b^T\end{pmatrix}.$$</div>
+            <p>The determinant is \(D=\sin((b-a)\theta)\). Distinct families are never parallel, so \(D\neq0\), and the elementary two-by-two inverse gives</p>
+            <div class="equation">$$p=\frac1D\begin{pmatrix}
+              d_a\sin(b\theta)-d_b\sin(a\theta)\\
+              d_b\cos(a\theta)-d_a\cos(b\theta)
+              \end{pmatrix}.$$</div>
+            <figure class="interactive-figure">
+              <div data-widget="crossings" class="widget" aria-label="Selected line crossing and its two-equation solution"></div>
+              <figcaption><span class="figure-number">Fig. 03</span> Follow the highlighted crossing. The family pair and two line indices identify it everywhere, even as the intersection moves or a tile jumps.</figcaption>
+            </figure>
+            <p>Nothing discrete has happened to the coordinates yet. For fixed indices and normals, \(p\) depends affinely on the phases. One can predict its motion with straight-line algebra. The interesting discontinuity will appear only when we ask which strips contain it.</p>
+          </section>
+
+          <section id="lift" class="article-section" aria-labelledby="lift-title" data-step="1.3" data-section-label="A different description of position">
+            <div class="section-number">1.3</div>
+            <h3 id="lift-title">Up to 5D</h3>
+            <p>A point on a map may have latitude, longitude, and distances from several landmarks without acquiring extra freedom to move. The pentagrid lift works similarly. Ask every family to measure the selected point in its own normal coordinate, including that family's phase:</p>
+            <div class="equation">$$U=\begin{pmatrix}u_0^T\\u_1^T\\u_2^T\\u_3^T\\u_4^T\end{pmatrix}\in\mathbb R^{5\times2},
+              \qquad z=Up+\gamma,\qquad z_n=u_n^Tp+\gamma_n.$$</div>
+            <p>The five entries are correlated measurements of a two-dimensional point. For fixed \(\gamma\), the possible \(z\)'s lie on a translated two-dimensional plane in \(\mathbb R^5\), not throughout five-dimensional space. “Lift” means an affine embedding into a longer coordinate list, not the discovery of three extra physical directions.</p>
+            <figure class="interactive-figure">
+              <div data-widget="lift" class="widget" aria-label="Five grid coordinates of the shared crossing"></div>
+              <figcaption><span class="figure-number">Fig. 04</span> Five rulers, one point. The two selected coordinates remain exactly \(k_a,k_b\); the other three generally have fractional parts.</figcaption>
+            </figure>
+            <p>The line equations immediately imply \(z_a=k_a\) and \(z_b=k_b\).</p>
+            <aside class="margin-note numerical-note"><p>These identities are especially important numerically: a computed value such as \(2.0000000000000004\) should not be mistaken for an intentional crossing of the boundary at two. Exact geometric identities and a floating-point boundary policy are different things. No tolerance changes the mathematical definition that follows.</p></aside>
+          </section>
+
+          <section id="regions" class="article-section" aria-labelledby="regions-title" data-step="1.4" data-section-label="The only nonlinear operation">
+            <div class="section-number">1.4</div>
+            <h3 id="regions-title">Address as a 5D chamber</h3>
+            <p>Now take the ceiling of each measurement:</p>
+            <div class="equation">$$r=\lceil z\rceil,\qquad r_n=\lceil z_n\rceil,\qquad
+              r_n-1&lt;u_n^Tx+\gamma_n\leq r_n.$$</div>
+            <p>The last inequalities explain the geometry. A single integer \(r_n\) specifies the strip between two neighboring lines of family \(n\). Five integers specify the intersection of five strips. When that intersection has interior, every point in its interior has the same address. Moving within it changes real-valued measurements but leaves their ceilings untouched.</p>
+            <figure class="interactive-figure">
+              <div data-widget="regions" class="widget" aria-label="Five colored address strips and their common region"></div>
+              <figcaption><span class="figure-number">Fig. 05</span> All five strips are present, one per family, with their common overlap emphasized. The lower boundary is excluded and the upper boundary included. At the selected crossing, two upper boundaries meet.</figcaption>
+            </figure>
+            <p>Boundary conventions are not decoration. At our crossing, \(r_a=k_a\) and \(r_b=k_b\). The point lies on the upper boundaries of those two strips and belongs, under the half-open convention, to the base-address region. At a regular crossing, small displacements into the four neighboring cells produce</p>
+            <div class="equation">$$r,\qquad r+e_a,\qquad r+e_b,\qquad r+e_a+e_b,$$</div>
+            <p>where \(e_n\) is the \(n\)-th coordinate vector in \(\mathbb R^5\). Those are <em>four adjacent cells</em>, not the five strips. A strip is one family's constraint; a cell is their common intersection. The distinction will turn four addresses into the four corners of one rhombus. If a third line also passes through the crossing, this four-cell local picture is no longer the regular case.</p>
+            <p>For a concrete ceiling check, \(z_n=-1.2\) gives \(r_n=-1\), whereas \(z_n=-1\) also gives \(-1\). Ceiling rounds upward on the number line, not away from zero. Negative coordinates obey exactly the same strip rule.</p>
+          </section>
+
+          <section id="vertex" class="article-section" aria-labelledby="vertex-title" data-step="1.5" data-section-label="The dual picture">
+            <div class="section-number">1.5</div>
+            <h3 id="vertex-title">Back to 2D</h3>
+            <p>Read the integer address as instructions for adding five directions. The base vertex associated with the selected crossing is</p>
+            <div class="equation">$$v=U^Tr=\sum_{n=0}^{4}r_nu_n.$$</div>
+            <p>This is a linear projection of the integer address into a new plane. It is not a literal inverse of the lift: ceiling has discarded fractional information, and \(U^TU=\tfrac52I_2\), not \(I_2\). The dual map exchanges roles: pentagrid cells become vertices, shared cell boundaries become edges, and regular crossings become rhombi. Even the correspondence from a crossing to its chosen base vertex need not be one-to-one; different crossing records can share that vertex.</p>
+            <figure class="interactive-figure">
+              <div data-widget="correspondence" class="widget" aria-label="Linked crossing-to-base-vertex correspondence"></div>
+              <figcaption><span class="figure-number">Fig. 06a</span> Two planes, one selected record: \(p(t)\) on the grid side and \(v(t)\) on the dual side. Correspondence connectors describe the map, not physical edges. Coincident vertices retain their separate crossing identities.</figcaption>
+            </figure>
+            <figure class="interactive-figure">
+              <div data-widget="correspondence-overlay" class="widget" aria-label="Crossings and scaled base vertices overlaid on the full indexed tiling"></div>
+              <figcaption><span class="figure-number">Fig. 06b</span> The whole indexed patch and its base vertices are scaled by \(2/5\), compensating for \(U^TU=(5/2)I_2\). Each connector joins \(p(t)\) to \(v'(t)=(2/5)v(t)\). The linked tile and its connector are highlighted; the other correspondences remain faint.</figcaption>
+            </figure>
+          </section>
+
+          <section id="tile" class="article-section" aria-labelledby="tile-title" data-step="1.6" data-section-label="Four vertices, two shapes">
+            <div class="section-number">1.6</div>
+            <h3 id="tile-title">From vertex to tile</h3>
+            <p>Apply \(U^T\) to the four neighboring addresses. Since \(U^Te_a=u_a\), their vertices, in boundary order, are</p>
+            <div class="equation">$$V_0=v,\quad V_1=v+u_a,\quad
+              V_2=v+u_a+u_b,\quad V_3=v+u_b.$$</div>
+            <p>Every edge is one of the unit vectors \(u_a,u_b\), or its negative, so these four vertices form a unit-edge rhombus. Its shape depends only on the two family directions. The phases and line indices choose where the tile sits, not whether it is thick or thin.</p>
+            <p>The tile is <strong>thick</strong> if the smaller angle between \(u_a\) and \(u_b\) is \(2\pi/5\); otherwise it is <strong>thin</strong>.</p>
+            <div class="table-scroll tile-type-reference">
+              <table id="tile-type-table">
+                <caption>Family pairs by tile shape. The highlighted pair follows the selected crossing.</caption>
+                <tbody>
+                  <tr data-tile-type="thick">
+                    <th scope="row">Thick tiles</th>
+                    <td><img class="tile-type-preview" src="/images/thick-rhombus.svg" alt="Thick Penrose rhombus with Ammann arcs." width="80" height="70"></td>
+                    <td class="family-pairs">
+                      <span class="family-pair" data-family-a="0" data-family-b="1">(0, 1)</span>,
+                      <span class="family-pair" data-family-a="1" data-family-b="2">(1, 2)</span>,
+                      <span class="family-pair" data-family-a="2" data-family-b="3">(2, 3)</span>,
+                      <span class="family-pair" data-family-a="3" data-family-b="4">(3, 4)</span>,
+                      <span class="family-pair" data-family-a="4" data-family-b="0">(4, 0)</span>
+                    </td>
+                  </tr>
+                  <tr data-tile-type="thin">
+                    <th scope="row">Thin tiles</th>
+                    <td><img class="tile-type-preview" src="/images/thin-rhombus.svg" alt="Thin Penrose rhombus with Ammann arcs." width="80" height="70"></td>
+                    <td class="family-pairs">
+                      <span class="family-pair" data-family-a="0" data-family-b="2">(0, 2)</span>,
+                      <span class="family-pair" data-family-a="1" data-family-b="3">(1, 3)</span>,
+                      <span class="family-pair" data-family-a="2" data-family-b="4">(2, 4)</span>,
+                      <span class="family-pair" data-family-a="3" data-family-b="0">(3, 0)</span>,
+                      <span class="family-pair" data-family-a="4" data-family-b="1">(4, 1)</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <figure class="interactive-figure">
+              <div data-widget="rhombus" class="widget" aria-label="Four vertices and selected rhombus in the dual patch"></div>
+              <figcaption><span class="figure-number">Fig. 07</span> Four adjacent grid cells become one unit-edge rhombus. Its center is \(c=v+(u_a+u_b)/2\); the center is useful for tables, but it is not the base vertex.</figcaption>
+            </figure>
+          </section>
+
+          </section>
+
+          <section id="complexity" class="article-part" aria-labelledby="complexity-title" data-part="2">
+            <header class="part-heading">
+              <div class="part-number">2</div>
+              <h2 id="complexity-title">The Complexity</h2>
+            </header>
+          <section id="chambers" class="article-section" aria-labelledby="chambers-title" data-step="2.1" data-section-label="Continuous inputs, discrete changes">
+            <div class="section-number">2.1</div>
+            <h3 id="chambers-title">Piece-wise constant</h3>
+            <p>Slide a phase slowly. The crossing \(p\) moves, and its five-coordinate description \(z\) changes continuously within an unwrapped phase chart. Yet the rhombus can sit completely still. Its address \(r\), vertex \(v\), and center \(c\) change only when a nonconstant grid coordinate passes an integer. In between, the continuous motion is invisible to the final tiling coordinates.</p>
+            <p>Fix a finite list of crossings. Each nonconstant equation \(z_n(t)=m\), for integer \(m\), defines a possible ceiling wall. Only finitely many integers are relevant on a bounded phase domain. Their hyperplanes cut the domain into chambers on which the entire ordered finite output is constant. The two selected coordinates are constant integers by construction; they are not additional moving walls.</p>
+            <figure class="interactive-figure">
+              <div data-widget="chambers" class="widget" aria-label="Linked two-dimensional phase chamber slices"></div>
+              <figcaption><span class="figure-number">Fig. 08</span> A two-dimensional slice through the finite-output chambers for \(K=0,1,2\). A slice shows only the chambers it intersects; it is not a count over the full constrained phase domain.</figcaption>
+            </figure>
+            <p>In constrained mode, this description is affine separately on charts where the integer total phase is fixed. The modulo operation introduces chart seams when the first four phases sum to an integer. Distinguish those representative changes from crossing a ceiling wall within one chart.</p>
+            <p>This stability applies to <em>finite</em> patches. For finitely many nonconstant coordinates away from walls, the minimum distance to a wall is positive. For infinitely many crossings, no such positive minimum is guaranteed: more distant tiles can be sensitive to ever smaller changes. Finite-patch plateaus therefore do not establish an open neighborhood on which the entire infinite tiling is unchanged.</p>
+          </section>
+
+          <section id="finite" class="article-section" aria-labelledby="finite-title" data-step="2.2" data-section-label="Making infinity computable">
+            <div class="section-number">2.2</div>
+            <h3 id="finite-title">A finite window</h3>
+            <p>To compute a patch, choose a nonnegative integer \(K\) and retain those crossings whose <em>two selected line indices</em> lie in \([-K,K]\). There are \(\binom52=10\) unordered family pairs and \(2K+1\) choices for each index. Thus the number of tile records is exactly</p>
+            <div class="equation">$$N_{\mathrm{tiles}}(K)=10(2K+1)^2.$$</div>
+            <p>For \(K=0,1,2\), that is 10, 90, and 250 records. This is indexed truncation, not a circular or rectangular crop. The resulting boundary need not be a tidy outline, and a spatial viewport may hide some computed tiles. Expanding \(K\) and zooming out are different operations.</p>
+            <figure class="interactive-figure">
+              <div data-widget="truncation" class="widget" aria-label="Finite line-index truncation and exact tile count"></div>
+              <figcaption><span class="figure-number">Fig. 09</span> Increase the index window without changing the construction. The selected crossing persists unless it falls outside the new window; then all views use the same deterministic in-range replacement.</figcaption>
+            </figure>
+            <p>Do not clip the five region coordinates to this interval. Although \(k_a,k_b\) were selected from \([-K,K]\), the other three values \(\lceil u_n^Tp+\gamma_n\rceil\) may fall outside it. Clamping them would move vertices and corrupt the geometry. The cutoff chooses which crossing records to compute; it does not change how any chosen record is computed.</p>
+            <p>Keep a stable order: list pairs lexicographically, then increase \(k_a\), with \(k_b\) changing fastest. An ordered center table is an \(N_{\mathrm{tiles}}\times2\) array, not merely a cloud of points. Keeping that order lets a geometric record remain the same target across phase changes and network comparisons.</p>
+          </section>
+
+          <section id="unique" class="article-section" aria-labelledby="unique-title" data-step="2.3" data-section-label="How much variety is there?">
+            <div class="section-number">2.3</div>
+            <h3 id="unique-title">Finitely many distinct outputs for a given K</h3>
+            <aside id="counting-phases" class="margin-note">
+              <p><strong>A note on the phases.</strong> For these counts we use an integer total phase. Choose the first four phases and set</p>
+              <div class="equation">$$\gamma_4=\bigl(-(\gamma_0+\gamma_1+\gamma_2+\gamma_3)\bigr)\bmod 1.$$</div>
+              <p>This determines the fifth phase. Translating the grid also changes the phases, but preserves their total modulo one; that is a <a href="#phase-redundancy">separate redundancy</a>.</p>
+            </aside>
+            <p>A continuum of phase choices can yield a finite collection of finite tables. The ceiling partitions a bounded input domain into finitely many possibilities; projection then turns each integer signature into an ordered coordinate table. Counting those outputs is a different question from counting tiles <em>inside</em> one output.</p>
+            <p>The <a href="#references">exact counting study</a> considers phases strictly between zero and one, away from ceiling walls. Write \(S=\gamma_0+\gamma_1+\gamma_2+\gamma_3\) and \(s=\lceil S\rceil\in\{1,2,3,4\}\), so \(\gamma_4=s-S\). Counts add across these four open sum regions.</p>
+            <figure class="interactive-figure">
+              <div data-widget="counts" class="widget" aria-label="Sourced counts of generic ordered finite outputs"></div>
+              <figcaption><span class="figure-number">Fig. 10</span> Exact, constrained-domain results: 609, 4,739, and 13,324 ordered center tables for \(K=0,1,2\). The corresponding translation-and-\(C_5\)-rotation quotients are 125, 951, and 2,668.</figcaption>
+            </figure>
+            <p>These are not counts of infinite tilings, independent five-phase outputs, or colored regions visible in a particular two-dimensional slider slice. The study reduces translation directions and represents the relevant thresholds as a <a href="#counting-map">planar arrangement</a> in each sum region. Its arithmetic is exact in \(\mathbb Q(\sqrt5)\), rather than a random search for distinct floating-point arrays.</p>
+            <p>Let \(T(K)\) denote the ordered-table count. The additional fivefold rotation quotient allows cyclic family relabelling and the corresponding row permutation. Four tables are fixed by each nonidentity rotation, giving Burnside's formula</p>
+            <div class="equation">$$Q(K)=\frac{T(K)+16}{5},\qquad
+              T(K)\sim(1250+550\sqrt5)K^2.$$</div>
+            <p>Reflections are not identified. Nor can every quotient be obtained by simply dividing by five: symmetric outputs have smaller orbits. The quadratic asymptotic comes from \(O(K)\) threshold levels in each of five directions, hence \(O(K^2)\) intersections and chambers in the reduced planar problem. It is not an exponential choice made independently at every tile. Computing one patch also costs \(O(K^2)\); enumerating every possible output is a separate, more substantial calculation.</p>
+            <aside id="complexity-note" class="margin-note" aria-label="Summary: complexity controlled by K">
+              <p><strong>A complexity dial.</strong> For a fixed \(K\), only finitely many ordered outputs are possible over \(\gamma\in[0,1]^5\), and the map is piecewise constant: each chamber has one output. Increasing \(K\) adds tiles and jump walls, refining the chambers in the phase directions that change the tiling. In the infinite limit, the irrational fivefold geometry gives a countable, dense family of jump hyperplanes, each containing uncountably many phase points. Arbitrarily small phase changes can therefore alter a sufficiently distant tile; there is no open neighborhood on which the entire infinite output is fixed. Yet any fixed finite patch remains stable near a phase away from its own walls. The cutoff \(K\) is a complexity dial: arbitrarily fine finite structure from the same ingredients—affine maps and a ceiling.</p>
+            </aside>
+          </section>
+
+          </section>
+
+          <section id="learning" class="article-part" aria-labelledby="learning-title" data-part="3">
+            <header class="part-heading">
+              <div class="part-number">3</div>
+              <h2 id="learning-title">The Learning</h2>
+            </header>
+          <section id="network" class="article-section" aria-labelledby="network-title" data-step="3.1" data-section-label="Compile the geometry">
+            <div class="section-number">3.1</div>
+            <h3 id="network-title">An exact network</h3>
+            <p>We can now eliminate the moving intersection from the calculation. Fix a crossing identity \(t=(a,b,k_a,k_b)\), the five normals, and the phase coordinate convention. Let \(S_{ab}\in\mathbb R^{2\times5}\) select entries \(a,b\), let \(M_{ab}=S_{ab}U\), and let \(k=(k_a,k_b)^T\). Then</p>
+            <div class="equation">$$\begin{aligned}
+              p&=M_{ab}^{-1}(k-S_{ab}\gamma),\\
+              z&=Up+\gamma\\
+               &=(I_5-UM_{ab}^{-1}S_{ab})\gamma+UM_{ab}^{-1}k.
+              \end{aligned}$$</div>
+            <p>Set \(A_t=I_5-UM_{ab}^{-1}S_{ab}\) and \(b_t=UM_{ab}^{-1}k\). All inverses are now in fixed coefficients, precomputed once. The complete base-vertex map is</p>
+            <div class="equation key-equation">$$\boxed{\quad z=A_t\gamma+b_t,\qquad r=\lceil z\rceil,\qquad v=U^Tr.\quad}$$</div>
+            <figure class="interactive-figure">
+              <div data-widget="network" class="widget" aria-label="Actual affine weights and direct versus compiled geometry"></div>
+              <figcaption><span class="figure-number">Fig. 11</span> The selected crossing supplies actual fixed weights, not a schematic analogy. Compare direct geometry with the compiled calculation, stage by stage.</figcaption>
+            </figure>
+            <p>The dimensions are \(5\to5\to2\) per tile. The first map is affine; the ceiling is the activation; the last map is linear. Crucially, the final vertex is affine in <em>\(r\)</em>, not in the original phases. Replacing the last expression by an affine map of \(\gamma\) would erase the discontinuities we have just explained. For center output, add the fixed bias \((u_a+u_b)/2\).</p>
+            <p>Stack the tilewise blocks to obtain every row of a finite table. Shared structure means these blocks need not be stored as an enormous dense matrix. This is an exact representation in real arithmetic, not evidence that gradient descent will discover it: ceiling has zero derivative almost everywhere, and a surrogate training gradient is a separate design choice.</p>
+            <p>The formula takes the <em>five supplied phases</em> as input. On a constrained fixed-sum chart, deriving \(\gamma_4\) is also affine; wrapping across charts is not. Likewise, a variable rotation would change the weights. Fixing indices and normals is part of the representation claim. A numerical “safe ceiling” can stabilize selected integer identities, but shifting every threshold by a tolerance also changes the map close to genuine walls.</p>
+          </section>
+
+          <section id="mlp" class="article-section" aria-labelledby="mlp-title" data-step="3.2" data-section-label="Trade discontinuities for narrow ramps">
+            <div class="section-number">3.2</div>
+            <h3 id="mlp-title">An MLP</h3>
+            <p>Can a conventional continuous network replace the ceiling? For a fixed finite patch (\(|k|\leq K\)) and compact phase domain (\(\gamma\in[0,1]^5\)), each affine coordinate \(z_n(t)\) has a bounded range. Choose integer bounds \(L,H\) covering it. The exact scalar identity is</p>
+            <div class="equation">$$\lceil z\rceil=L+\sum_{m=L}^{H-1}\mathbf1_{\{z&gt;m\}},\qquad L\leq z\leq H.$$</div>
+            <p>The inequality is strict. At \(z=m\), that threshold contributes zero, so the result is \(m\), not \(m+1\). This handles the selected coordinates, which remain exactly integer, as well as occasional threshold hits in the other coordinates.</p>
+            <p>Replace each step with a narrow, one-sided ReLU ramp:</p>
+            <div class="equation">$$h_\varepsilon(t)=
+              \frac{\operatorname{ReLU}(t)-\operatorname{ReLU}(t-\varepsilon)}{\varepsilon},
+              \qquad \varepsilon&gt;0.$$</div>
+            <p>It is zero for \(t\leq0\), rises linearly to one on \(0&lt;t&lt;\varepsilon\), and stays one thereafter. Substitute \(t=A_{tn}\gamma+b_{tn}-m\). Two hidden ReLU units implement each ramp; the output affine map sums them into approximate integer coordinates and immediately applies \(U^T\). There is no need to insert another hidden layer to carry out that projection.</p>
+            <figure class="interactive-figure">
+              <div data-widget="mlp" class="widget" aria-label="ReLU ramp approximation and phase-wall error"></div>
+              <figcaption><span class="figure-number">Fig. 12</span> Narrow the ramp. Away from the one-sided transition bands, the finite construction becomes exact; near a jump, a continuous approximation still has to connect the two values.</figcaption>
+            </figure>
+            <p>This is a “two-layer MLP” in the convention of <em>two affine maps and one hidden ReLU layer</em>. The first affine map forms every required threshold and its shifted copy. The second combines hidden activations into vertices or centers. Width depends on the number of tile-coordinate thresholds included; the claim concerns existence of explicit weights, not an optimal network size.</p>
+            <p>For every fixed scalar input, \(h_\varepsilon(t)\to\mathbf1_{\{t&gt;0\}}\) as \(\varepsilon\downarrow0\), including at zero. Consequently the finite-table approximation converges pointwise, including at the correctly oriented ceiling boundaries. On sets separated from every nonconstant wall by a positive margin, it is eventually exact, hence uniformly convergent there. Bounded outputs on a compact domain also give \(L^2\), or expected squared-error, convergence by dominated convergence. With a bounded input density transverse to the walls, the shrinking error bands give the familiar vanishing-volume explanation.</p>
+            <p>There is no uniform approximation over a domain crossing a genuine output jump. Every finite ReLU MLP is continuous, and a uniform limit of continuous functions is continuous. Narrowing a ramp concentrates the error into a thinner region; it cannot make the worst error across the jump disappear. This is the useful distinction: exact discontinuous representation, continuous approximation away from walls, and small average error are three different statements.</p>
+            <blockquote><p>The intricate part is not a huge formula.<br />It is where a handful of real numbers cross integers.</p></blockquote>
+          </section>
+
+          </section>
+
+          <section id="appendices" class="article-part" aria-labelledby="appendices-title" data-part="A">
+            <header class="part-heading appendices-heading">
+              <div class="part-number">A</div>
+              <h2 id="appendices-title">Appendices</h2>
+              <p>Optional reading.</p>
+            </header>
+          <section id="arcs" class="article-section appendix-section" aria-labelledby="arcs-title" data-step="A.1" data-section-label="A local ornament with an integer rule">
+            <div class="section-number">A.1</div>
+            <h3 id="arcs-title">Ammann Arcs via Parity</h3>
+            <p>The rhombus geometry needs no color prediction. To draw the Ammann arcs, one additional bit chooses which of two opposite corners receives each arc family. Compute the parity of the base address:</p>
+            <div class="equation">$$q=\left(\sum_{n=0}^{4}r_n\right)\bmod2\in\{0,1\}.$$</div>
+            <p>Use a nonnegative modulo, including for negative sums. In the boundary order \(V_0,V_1,V_2,V_3\) above, even parity places the A Ammann arc at \(V_0\) and the C Ammann arc at \(V_2\). Odd parity swaps them: A at \(V_2\), C at \(V_0\). The labels name arc families; they are not extra vertex coordinates.</p>
+            <figure class="interactive-figure">
+              <div data-widget="parity" class="widget" aria-label="A and C Ammann arcs and selected-tile parity"></div>
+              <figcaption><span class="figure-number">Fig. A.1</span> Inspect the integer sum, then toggle A and C separately. The same parity rule applies to thick and thin rhombi; it changes the distinguished corners, not the tile shape.</figcaption>
+            </figure>
+            <p>Each Ammann arc is a circle segment <em>centered at its distinguished corner</em>, with radius \(1/2\). Its endpoints are the midpoints of the two edges meeting there. For example, the arc at \(V_0\) connects \(v+u_a/2\) to \(v+u_b/2\). Choose the circular segment inside the rhombus, sweeping its interior corner angle. At \(V_2\), use the adjacent midpoints in exactly the same way.</p>
+            <p>Because edges have unit length, every such radius is one half, regardless of the acute angle. The Ammann arcs follow the explicit parity-based rendering convention in the referenced implementation; this decoration is not a new proof of matching rules or aperiodicity.</p>
+          </section>
+
+          <section id="phase-redundancy" class="article-section appendix-section" aria-labelledby="phase-redundancy-title" data-step="A.2">
+            <div class="section-number">A.2</div>
+            <h3 id="phase-redundancy-title">Five phases, four inputs</h3>
+            <p>The phases position five line families, but moving their common grid origin does not create a new rhombus arrangement. We can use that freedom to fix one phase and describe the infinite construction with four inputs.</p>
+            <h4>Fixing the grid origin</h4>
+            <p>For any displacement \(d\in\mathbb R^2\), change the phases and the crossing together:</p>
+            <div class="equation">$$\gamma'=\gamma-Ud,\qquad p'=p+d.$$</div>
+            <p>Every grid line moves by the same \(d\). At the corresponding crossing,</p>
+            <div class="equation">$$z'=U(p+d)+\gamma-Ud=z,\qquad r'=r,\qquad v'=v.$$</div>
+            <p>In our address-based convention, the dual tiling is exactly unchanged. To fix the fifth phase, choose \(d=\gamma_4u_4\). Since \(u_4\) has unit length,</p>
+            <div class="equation">$$\widehat\gamma_n=\gamma_n-\gamma_4u_n^Tu_4,\qquad
+              \widehat\gamma_4=0.$$</div>
+            <p>Only \(\widehat\gamma_0,\widehat\gamma_1,\widehat\gamma_2,\widehat\gamma_3\) now need to be supplied. This is a genuine four-input coordinate convention, using one of the two translation freedoms; four inputs are sufficient, not minimal.</p>
+            <h4>Phase shifts that translate the whole tiling</h4>
+            <p>The shifted phases need not stay in \([0,1)\). Bringing them back into that interval uses integer phase shifts. For any \(m\in\mathbb Z^5\), changing \(\gamma\) to \(\gamma+m\) leaves the unlabelled grid lines unchanged, with line \(k\) relabelled \(k+m_n\) in family \(n\). At corresponding crossings,</p>
+            <div class="equation">$$r'=r+m,\qquad v'=U^T(r+m)=v+U^Tm.$$</div>
+            <p>Every rhombus is translated by the same vector \(U^Tm\): its location changes, not the tile arrangement. If the entries of \(m\) sum to an odd integer, the A/C Ammann-arc labels also swap globally. For a finite window with fixed line indices, relabelling can change which boundary tiles are included.</p>
+            <h4>The counting constraint is a separate choice</h4>
+            <p>Because \(u_0+u_1+u_2+u_3+u_4=0\), the continuous grid translation preserves \(\gamma_0+\gamma_1+\gamma_2+\gamma_3+\gamma_4\). Integer phase shifts preserve this total modulo one. Neither operation can turn an arbitrary total phase into an integer.</p>
+            <p>The <a href="#counting-phases">counting convention</a> instead restricts the total phase to an integer and derives \(\gamma_4\) from the first four values. Those four free phases still contain both grid-translation freedoms. Removing them gives the <a href="#counting-map">two-dimensional counting map</a> in the next appendix. Fixing a phase by translation and imposing the integer-sum condition are two different ways to arrive at four inputs.</p>
+          </section>
+
+          <section id="counting-map" class="article-section appendix-section" aria-labelledby="counting-map-title" data-step="A.3">
+            <div class="section-number">A.3</div>
+            <h3 id="counting-map-title">Why a four-phase counting problem has a two-dimensional map</h3>
+            <p>Let \(\rho=(\sqrt5-1)/2\) and \(\varphi=1+\rho\). Reading indices cyclically, form \(A_t=\gamma_t-\rho\gamma_{t+1}+\gamma_{t+2}\). The identity \(u_t-\rho u_{t+1}+u_{t+2}=0\) means a translation of the grid, \(\gamma'_n=\gamma_n-u_n^T d\), leaves every \(A_t\) unchanged. This removes two translation directions; deriving the fifth phase alone does not remove them.</p>
+            <p>Within a fixed integer-sum region \(s\), put \(X=A_0\), \(Y=A_1\). The other coordinates are already determined:</p>
+            <div class="equation">$$A_2=s-X-\varphi Y,\quad A_3=\varphi(X+Y)-\rho s,\quad A_4=s-\varphi X-Y.$$</div>
+            <p>Ceiling changes occur when one of these five affine quantities passes an allowed level \(a+b\rho\). The level lists depend on \(K\) and the phase-sum region. Five families of threshold lines in the \((X,Y)\) plane therefore encode the full finite-output count. The <a href="#chambers">phase-chamber widget</a> instead holds \(\gamma_0,\gamma_1\) fixed and shows a particular \((\gamma_2,\gamma_3)\) slice; these are related maps, not identical counting domains.</p>
+          </section>
+
+          <section id="scaling" class="article-section appendix-section" aria-labelledby="scaling-title" data-step="A.4" data-section-label="Scale, without hiding the calibration">
+            <div class="section-number">A.4</div>
+            <h3 id="scaling-title">A note on scale: why co-ordinates grow like \(K\)</h3>
+            <p>Tile count grows quadratically, but typical distances grow linearly. Here is the leading calculation behind the coordinate normalization in the source experiments. For a uniformly selected index \(k\in\{-K,\ldots,K\}\),</p>
+            <div class="equation">$$\operatorname{Var}(k)=\frac{K(K+1)}3.$$</div>
+            <p>For a family pair separated by \(\Delta\), the index contribution to the crossing covariance has trace \(2\operatorname{Var}(k)\csc^2\Delta\). Averaging over ten pairs splits the trace equally between coordinates, and the pair average of \(\csc^2\Delta\) is two. Thus the per-coordinate crossing contribution is \(2K(K+1)/3\). The identity \(U^TU=\tfrac52I_2\) multiplies the unquantized projected variance by \(25/4\), giving the exact growing contribution</p>
+            <div class="equation">$$V_{\mathrm{index}}(K)=\frac{25}{6}K(K+1).$$</div>
+            <p>The raw center also contains phase offsets, ceiling remainders, and the half-diagonal. These terms and their correlations must not be silently treated as independent noise. For <em>five independent uniform phases</em>, the cited seeded sweep used 100,000 conditions at each \(K=0,\ldots,5\). Subtracting the exact leading term from the measured pooled raw second moment produced residuals about 5.645–5.653. Rounding the fitted residual gives the operational scale</p>
+            <div class="equation">$$s_{xy}(K)\approx\sqrt{\frac{25}{6}K(K+1)+5.65}.$$</div>
+            <p>The coefficient \(25/6\) is exact for the stated index contribution; the residual \(5.65\) is empirical, not a proved constant or a constrained-phase calibration. The measurement uses raw centers, without subtracting each patch's mean. It should not be confused with the spread of a recentered patch. A common rotation preserves the pooled squared norm and therefore this pooled scale. See the provenance below before reusing the normalization under a different phase distribution.</p>
+          </section>
+
+          <section id="glossary" class="article-section appendix-section" aria-labelledby="glossary-title" data-step="A.5" data-section-label="Keep the objects distinct">
+            <div class="section-number">A.5</div>
+            <h3 id="glossary-title">A pocket glossary</h3>
+            <dl class="glossary">
+              <div><dt>\(u_n\), \(U\)</dt><dd>A unit family normal; the matrix with all five normals as rows. Normals are also dual edge directions.</dd></div>
+              <div><dt>\(\gamma\)</dt><dd>Five grid phases. Constrained mode derives the fifth to make their sum integer; independent mode does not.</dd></div>
+              <div><dt>\(t=(a,b,k_a,k_b)\)</dt><dd>A persistent crossing index. It is a record label, not a coordinate or a parity value.</dd></div>
+              <div><dt>\(p\)</dt><dd>The real two-dimensional intersection of the selected grid lines.</dd></div>
+              <div><dt>\(z=Up+\gamma\)</dt><dd>Five real grid measurements of that point, before quantization.</dd></div>
+              <div><dt>\(r=\lceil z\rceil\)</dt><dd>The five-integer, half-open strip address. Its sum determines the rendering parity.</dd></div>
+              <div><dt>\(v=U^Tr\), \(c\)</dt><dd>The chosen base vertex in the dual plane, and the rhombus center \(c=v+(u_a+u_b)/2\).</dd></div>
+              <div><dt>Regular / singular</dt><dd>A regular pentagrid has no triple crossings. A triple crossing is singular and is not resolved uniquely here.</dd></div>
+              <div><dt>Chamber</dt><dd>A connected open region of phase space on which the chosen finite ordered output remains constant.</dd></div>
+              <div><dt>\(K\), \(N_{\mathrm{tiles}}\)</dt><dd>The retained line-index radius, and the number \(10(2K+1)^2\) of tile records—not the number of distinct tables.</dd></div>
+            </dl>
+          </section>
+
+          <section id="references" class="article-section appendix-section" aria-labelledby="references-title" data-step="A.6" data-section-label="Sources &amp; mathematical boundaries">
+            <div class="section-number">A.6</div>
+            <h3 id="references-title">References and provenance</h3>
+            <p>The exposition and interactive sequence are written for this page. The underlying pentagrid construction is due to N. G. de Bruijn; the finite-table, network, scale, and Ammann arc conventions are cross-checked against the local research notes listed below. Workspace paths are provenance labels, not links to files a public reader is expected to have.</p>
+            <ol class="reference-list">
+              <li><strong>The original construction.</strong> N. G. de Bruijn, “Algebraic theory of Penrose's non-periodic tilings of the plane. I,” <cite>Indagationes Mathematicae (Proceedings)</cite> 84 (1981), 39–52. <a href="https://doi.org/10.1016/1385-7258(81)90016-0" target="_blank" rel="noopener noreferrer">Read the original paper <span aria-hidden="true">↗</span></a>.</li>
+              <li><strong>Geometry and ordering.</strong> <code>Scaling_Debruijn/docs/algorithm/debruijn_algorithm.md</code>. Source for the crossing equations, ordered raw center tables, and distinction between exact ceiling and floating-point handling. Its runtime generator accepts five independent phases; that does not change the default constrained mode on this page.</li>
+              <li><strong>Exact network.</strong> <code>Scaling_Debruijn/docs/learnable/learnable_debruijn_elementwise.tex</code>. Source for the tilewise affine coefficients and center bias. This essay states the vertex output explicitly before adding the optional center offset.</li>
+              <li><strong>Exact finite counts.</strong> <code>Scaling_Debruijn/docs/uniquetilings/kmax_table_counts.tex</code> and <code>Scaling_Debruijn/docs/uniquetilings/verify_kmax_counts.py</code>. Source for the constrained generic-domain totals, fivefold quotient, exact arithmetic, and quadratic asymptotic. These are documented computational/mathematical results, not estimates obtained by sampling this page's widgets.</li>
+              <li><strong>Coordinate scale.</strong> <code>Scaling_Debruijn/docs/xy_scale_derivation.pdf</code>, <code>Scaling_Debruijn/docs/scaling/analyze_raw_scales.py</code>, and <code>Scaling_Debruijn/docs/scaling/raw_statistics.csv</code>. Source for the exact leading contribution and independent-phase empirical residual. The seeded calibration is not a theorem about every phase distribution.</li>
+              <li><strong>Interactive and rendering antecedents.</strong> <code>Scaling_Debruijn/docs/widgets/debruijn_walkthrough/</code> informs shared crossing selection. <code>PenroseDebruim/web/src/geometry.js</code> and <code>PenroseDebruim/web/src/renderer.js</code> specify the tile geometry, parity orientation, and Ammann arcs.</li>
+            </ol>
+            <p class="small">Further material: <a href="./references/counts.md">the bundled counting conventions and numerical policies</a>, <a href="https://github.com/rakeshvar/PenroseDebruim" target="_blank" rel="noopener noreferrer">the PenroseDebruim project</a>, and <a href="./NOTICE.md">source acknowledgments and dependency license notices</a>.</p>
+            <p class="closing-note">A final distinction to take away: the infinite tiling, a finite indexed patch, an ordered center table, a phase-space slice, and a neural approximation are related objects—not interchangeable names for the same thing.</p>
+          </section>
+          </section>
+        </article>
+        <footer class="article-footer"><a href="#intro">Back to the beginning <span aria-hidden="true">↑</span></a><span>Five directions. A different way to see.</span></footer>
+      </main>
+    </div>
+    <noscript><div class="noscript-note">The essay is readable without JavaScript. Enable it for the linked geometry experiments and typeset mathematics.</div></noscript>
+  </body>
+</html>

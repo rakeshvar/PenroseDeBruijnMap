@@ -1,0 +1,25 @@
+{
+  "name": "penrose-debruijn-map",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An interactive, linked atlas of De Bruijn's pentagrid construction.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test",
+    "test:dist": "node scripts/check-build.js",
+    "check": "npm test && npm run build && npm run test:dist"
+  },
+  "dependencies": {
+    "katex": "0.18.2"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "vite": "^6.4.1"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}
